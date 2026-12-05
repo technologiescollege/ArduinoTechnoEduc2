@@ -135,7 +135,7 @@ describe('arduino-preferences', () => {
         UpdateChannel.Stable
       );
       expect(preferences['arduino.ide.updateBaseUrl']).to.be.equal(
-        'https://downloads.arduino.cc/arduino-ide'
+        'https://github.com/technologiescollege/ArduinoTechnoEduc2/releases/latest/download'
       );
       expect(preferences['arduino.board.certificates']).to.be.equal('');
       expect(preferences['arduino.cloud.sketchSyncEndpoint']).to.be.equal(

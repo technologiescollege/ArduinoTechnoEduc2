@@ -188,7 +188,7 @@ const properties: ArduinoPreferenceSchemaProperties = {
     ),
     deprecationMessage: nls.localize(
       'arduino/preferences/ide.updateBaseUrl.deprecationMessage',
-      "Deprecated. The IDE always downloads updates from 'https://downloads.arduino.cc/arduino-ide'."
+      "Deprecated. The IDE always downloads updates from the ArduinoTechnoEduc2 GitHub Releases (override with ARDUINO_IDE_UPDATE_BASE_URL)."
     ),
     scope: PreferenceScope.User,
   },

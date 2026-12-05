@@ -1,9 +1,16 @@
 import { expect } from 'chai';
-import { parseUpdateBaseUrl } from '../../electron-main/ide-updater/update-feed';
+import { UpdateChannel } from '../../browser/arduino-preferences';
+import {
+  defaultUpdateBaseUrl,
+  parseUpdateBaseUrl,
+  updateBaseUrlEnvKey,
+  updateFeed,
+} from '../../electron-main/ide-updater/update-feed';
 
 describe('update-feed', () => {
   describe('parseUpdateBaseUrl', () => {
     [
+      defaultUpdateBaseUrl,
       'https://downloads.arduino.cc/arduino-ide',
       'https://example.com/feed',
       'http://localhost:8000',
@@ -36,5 +43,27 @@ describe('update-feed', () => {
       expect(
         parseUpdateBaseUrl(' HTTPS://Example.COM/feed/ ')?.href
       ).to.be.equal('https://example.com/feed/'));
+  });
+
+  describe('updateFeed', () => {
+    it('should use the fork GitHub Releases feed by default', () => {
+      const feed = updateFeed(UpdateChannel.Stable, {});
+      expect(feed.url).to.be.equal(defaultUpdateBaseUrl);
+      expect(feed.channel).to.be.equal('latest');
+    });
+
+    it('should map nightly to the beta electron-updater channel', () => {
+      const feed = updateFeed(UpdateChannel.Nightly, {});
+      expect(feed.url).to.be.equal(defaultUpdateBaseUrl);
+      expect(feed.channel).to.be.equal('beta');
+    });
+
+    it('should honor ARDUINO_IDE_UPDATE_BASE_URL', () => {
+      const feed = updateFeed(UpdateChannel.Stable, {
+        [updateBaseUrlEnvKey]: 'https://example.com/feed/',
+      });
+      expect(feed.url).to.be.equal('https://example.com/feed');
+      expect(feed.channel).to.be.equal('latest');
+    });
   });
 });

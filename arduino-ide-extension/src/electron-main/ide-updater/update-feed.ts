@@ -1,18 +1,29 @@
 import { UpdateChannel } from '../../browser/arduino-preferences';
 
-export const officialUpdateBaseUrl = 'https://downloads.arduino.cc/arduino-ide';
+/** Default IDE update feed: GitHub Releases of the ArduinoTechnoEduc2 fork. */
+export const defaultUpdateBaseUrl =
+  'https://github.com/technologiescollege/ArduinoTechnoEduc2/releases/latest/download';
+
+/** @deprecated Use {@link defaultUpdateBaseUrl}. Kept for callers that still import this name. */
+export const officialUpdateBaseUrl = defaultUpdateBaseUrl;
+
 /**
- * Base URL of a custom update server to test the IDE updater with
+ * Base URL of a custom update server to test the IDE updater with.
  */
 export const updateBaseUrlEnvKey = 'ARDUINO_IDE_UPDATE_BASE_URL';
 
 const loopbackHostnames = ['localhost', '127.0.0.1', '[::1]'];
 
 export interface UpdateFeed {
-  readonly channel: UpdateChannel;
+  /** electron-updater channel name (`latest` / `beta`), not the preference enum. */
+  readonly channel: string;
   readonly url: string;
 }
 
+/**
+ * Map IDE preference channels onto electron-builder update files
+ * (`latest.yml` / `beta.yml`) published on the fork's GitHub Releases.
+ */
 export function updateFeed(
   channel: UpdateChannel,
   env: NodeJS.ProcessEnv = process.env
@@ -24,22 +35,25 @@ export function updateFeed(
     channel = UpdateChannel.Stable;
   }
   const baseUrl = updateBaseUrl(env[updateBaseUrlEnvKey]);
+  const isNightly = channel === UpdateChannel.Nightly;
   return {
-    channel,
-    url: `${baseUrl}/${channel === UpdateChannel.Nightly ? 'nightly' : ''}`,
+    channel: isNightly ? 'beta' : 'latest',
+    // Nightly/prerelease builds are published under the same Releases feed;
+    // electron-updater picks beta.yml when channel is `beta`.
+    url: baseUrl,
   };
 }
 
 function updateBaseUrl(override: string | undefined): string {
   if (!override) {
-    return officialUpdateBaseUrl;
+    return defaultUpdateBaseUrl;
   }
   const url = parseUpdateBaseUrl(override);
   if (!url) {
     console.error(
-      `Invalid ${updateBaseUrlEnvKey}: ${override}. Using ${officialUpdateBaseUrl}.`
+      `Invalid ${updateBaseUrlEnvKey}: ${override}. Using ${defaultUpdateBaseUrl}.`
     );
-    return officialUpdateBaseUrl;
+    return defaultUpdateBaseUrl;
   }
   const baseUrl = url.href.replace(/\/+$/, '');
   console.warn(`Using a custom IDE update base URL: ${baseUrl}`);

@@ -6,9 +6,10 @@ import {
   IDEUpdater,
   IDEUpdaterClient,
 } from '../../common/protocol/ide-updater';
-import { officialUpdateBaseUrl, updateFeed } from './update-feed';
+import { defaultUpdateBaseUrl, updateFeed } from './update-feed';
 
-const CHANGELOG_BASE_URL = `${officialUpdateBaseUrl}/changelog`;
+// Optional changelog folder next to the update feed (absent on GitHub Releases).
+const CHANGELOG_BASE_URL = `${defaultUpdateBaseUrl}/changelog`;
 
 @injectable()
 export class IDEUpdaterImpl implements IDEUpdater {
