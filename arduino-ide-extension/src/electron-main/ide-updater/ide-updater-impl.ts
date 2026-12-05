@@ -6,8 +6,9 @@ import {
   IDEUpdater,
   IDEUpdaterClient,
 } from '../../common/protocol/ide-updater';
+import { officialUpdateBaseUrl, updateFeed } from './update-feed';
 
-const CHANGELOG_BASE_URL = 'https://downloads.arduino.cc/arduino-ide/changelog';
+const CHANGELOG_BASE_URL = `${officialUpdateBaseUrl}/changelog`;
 
 @injectable()
 export class IDEUpdaterImpl implements IDEUpdater {
@@ -38,19 +39,14 @@ export class IDEUpdaterImpl implements IDEUpdater {
     });
   }
 
-  async init(channel: UpdateChannel, baseUrl: string): Promise<void> {
+  async init(channel: UpdateChannel): Promise<void> {
+    const feed = updateFeed(channel);
     this.updater.autoDownload = false;
-    // electron-builder emits latest.yml / beta.yml. The upstream Arduino CI
-    // renamed those to stable.yml / nightly.yml; we keep builder defaults and
-    // map preference channels onto electron-updater channel names.
-    const isNightly = channel === UpdateChannel.Nightly;
-    this.updater.channel = isNightly ? 'beta' : 'latest';
-    const normalized = baseUrl.replace(/\/+$/, '');
-    const feedUrl = isNightly ? `${normalized}/nightly` : normalized;
+    this.updater.channel = feed.channel;
     this.updater.setFeedURL({
       provider: 'generic',
-      url: feedUrl,
-      channel: this.updater.channel,
+      url: feed.url,
+      channel: feed.channel,
     });
   }
 
